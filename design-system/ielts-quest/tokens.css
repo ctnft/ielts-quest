@@ -1,0 +1,263 @@
+/*
+ * IELTS Quest — Design Tokens
+ * Source of truth: design-system/ielts-quest/MASTER.md
+ *
+ * Three layers:
+ *   1. Primitive  (--qp-*)  raw palette — never use directly in components
+ *   2. Semantic   (--color-*, --font-*, --space-*, ...) — what components use
+ *   3. Component  (--btn-*, --card-*, ...) — only where a component needs its own knob
+ *
+ * Contrast ratios (WCAG 2.x) are noted next to every text/background pair.
+ * Light theme only for v1; all components must reference semantic tokens so
+ * a dark theme can be added later by redefining layer 2 only.
+ */
+
+:root {
+  /* ───────────────────────── 1. PRIMITIVES ───────────────────────── */
+
+  /* Ink (navy) */
+  --qp-ink-900: #17324d;
+  --qp-ink-700: #24425c;
+  --qp-ink-500: #5b6b7c;
+  --qp-ink-300: #cbd9df;
+  --qp-ink-200: #d9e2e8;
+  --qp-ink-100: #edf1f3;
+
+  /* Paper / sky */
+  --qp-white: #ffffff;
+  --qp-paper: #fffdf4;
+  --qp-sky-50: #f2f7f8;
+
+  /* Blue (quest / links) */
+  --qp-blue-50: #eaf4ff;
+  --qp-blue-500: #2377c9;
+  --qp-blue-600: #1c6cb1;
+  --qp-blue-800: #174c83;
+
+  /* Gold (XP, coins, primary CTA) */
+  --qp-gold-50: #fff2c8;
+  --qp-gold-300: #ffd052;
+  --qp-gold-400: #ffc94a;
+  --qp-gold-500: #ffb82e;
+  --qp-gold-800: #8a5a00;
+
+  /* Green (success, grass, progress) */
+  --qp-green-50: #edf8eb;
+  --qp-green-500: #4d9a4b; /* fills only: 3.48:1 on white — NOT for text */
+  --qp-green-700: #347b3d;
+  --qp-green-800: #2d6e34;
+
+  /* Red (incorrect answer, destructive) */
+  --qp-red-50: #fff0ed;
+  --qp-red-700: #a44e45;
+  --qp-red-800: #b23b30;
+
+  /* Amber (try again, warnings) */
+  --qp-amber-50: #fff6e6;
+  --qp-amber-500: #dfa83e;
+  --qp-amber-800: #80601e;
+
+  /* World themes (decorative art fills only) */
+  --qp-world-ocean: #80d3ed;
+  --qp-world-forest: #a8dfb0;
+  --qp-world-kingdom: #f5d38c;
+  --qp-world-arena: #d8c3ef;
+  --qp-dirt: #8e5b37;
+  --qp-grass: #4e9c4e;
+
+  /* ───────────────────────── 2. SEMANTIC ───────────────────────── */
+
+  /* Surfaces */
+  --color-background: var(--qp-sky-50);
+  --color-surface: var(--qp-white);
+  --color-surface-paper: var(--qp-paper);
+  --color-surface-sunken: var(--qp-ink-100);
+
+  /* Text */
+  --color-foreground: var(--qp-ink-900);        /* 12.15:1 on background, 13.13:1 on white */
+  --color-foreground-strong: var(--qp-ink-700);
+  --color-muted-foreground: var(--qp-ink-500);  /* 5.06:1 on background */
+
+  /* Brand roles */
+  --color-primary: var(--qp-gold-300);          /* main CTA fill */
+  --color-on-primary: var(--qp-ink-900);        /* 9.00:1 */
+  --color-secondary: var(--qp-blue-500);
+  --color-on-secondary: var(--qp-white);        /* 4.61:1 — use ≥14px bold or larger */
+  --color-secondary-strong: var(--qp-blue-800);
+  --color-on-secondary-strong: var(--qp-white); /* 8.76:1 */
+  --color-link: var(--qp-blue-600);             /* 5.48:1 on white, 4.93:1 on blue-50 */
+  --color-accent-soft: var(--qp-blue-50);
+
+  /* Game meaning */
+  --color-xp: var(--qp-gold-800);               /* on --color-xp-soft: 5.30:1 */
+  --color-xp-soft: var(--qp-gold-50);
+  --color-progress: var(--qp-green-500);        /* bar fill, non-text */
+
+  /* Feedback (always pair with icon + text, never color alone) */
+  --color-success: var(--qp-green-700);         /* 4.75:1 on success-soft */
+  --color-success-soft: var(--qp-green-50);
+  --color-error: var(--qp-red-700);             /* 5.04:1 on error-soft */
+  --color-error-soft: var(--qp-red-50);
+  --color-warning: var(--qp-amber-800);         /* 5.42:1 on warning-soft */
+  --color-warning-soft: var(--qp-amber-50);
+  --color-destructive: var(--qp-red-800);       /* 5.90:1 on white */
+  --color-on-destructive: var(--qp-white);
+
+  /* Lines */
+  --color-border: var(--qp-ink-200);
+  --color-border-strong: var(--qp-ink-300);
+  --color-outline: var(--qp-ink-900);           /* pixel frames, hard shadows */
+
+  /* Focus: ink ring (≥3:1 on every surface) + gold halo for brand */
+  --color-ring: var(--qp-ink-900);
+  --color-ring-halo: var(--qp-gold-500);
+
+  /* Typography */
+  /* --font-press-start / --font-nunito-sans are set by next/font in app/layout.tsx */
+  --font-pixel: var(--font-press-start, "Press Start 2P"), ui-monospace, monospace; /* headings, labels, numbers */
+  --font-body: var(--font-nunito-sans, "Nunito Sans"), system-ui, Arial, sans-serif;
+
+  /* Pixel font scale — never below 10px */
+  --text-pixel-xs: 0.625rem;  /* 10px — tags, kickers */
+  --text-pixel-sm: 0.75rem;   /* 12px — buttons, stat labels */
+  --text-pixel-md: 0.875rem;  /* 14px — section headings */
+  --text-pixel-lg: 1.125rem;  /* 18px — page titles, stat numbers */
+  --text-pixel-xl: 1.5rem;    /* 24px — hero title */
+
+  /* Body scale */
+  --text-sm: 0.875rem;  /* 14px — secondary UI text, minimum */
+  --text-base: 1rem;    /* 16px — body, answer options */
+  --text-lg: 1.125rem;  /* 18px — reading passage, question */
+  --text-xl: 1.25rem;
+
+  --leading-pixel: 1.7;
+  --leading-body: 1.6;
+  --leading-passage: 1.75;
+
+  /* Spacing (4px grid) */
+  --space-1: 0.25rem;  /* 4  */
+  --space-2: 0.5rem;   /* 8  */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-6: 1.5rem;   /* 24 */
+  --space-8: 2rem;     /* 32 */
+  --space-12: 3rem;    /* 48 */
+  --space-16: 4rem;    /* 64 */
+
+  /* Radius — pixel art stays nearly square */
+  --radius-none: 0;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* Borders */
+  --border-thin: 1px;
+  --border-pixel: 2px;
+  --border-heavy: 3px;
+
+  /* Hard pixel shadows (no blur) */
+  --shadow-pixel-sm: 0 3px 0 var(--color-border-strong);
+  --shadow-pixel-md: 0 4px 0 var(--color-outline);
+  --shadow-pixel-lg: 0 6px 0 var(--color-outline);
+  --shadow-pixel-offset: 3px 3px 0 var(--color-outline);
+
+  /* Motion */
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-steps: steps(4, end); /* sprite / blink animations */
+
+  /* Layering */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-overlay: 40;
+  --z-modal: 100;
+  --z-toast: 1000;
+
+  /* Layout */
+  --topbar-height: 72px;
+  --sidebar-width: 225px;
+  --container-max: 1600px;
+  --reading-max: 1240px;
+  --measure-passage: 68ch;
+  --tap-min: 44px;
+
+  /* ───────────────────────── 3. COMPONENT ───────────────────────── */
+
+  --btn-height: var(--tap-min);
+  --btn-press-depth: 4px;
+  --card-padding: var(--space-6);
+  --answer-min-height: 48px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+
+  /* World map illustration (SVG fills only — never for text or UI state) */
+  --map-ocean: #57b8db;
+  --map-ocean-shallow: var(--qp-world-ocean);
+  --map-wave: #c5eff4;
+  --map-river: #6cc3e3;
+  --map-sand: #f3dfa2;
+  --map-sand-shade: #e2c67e;
+  --map-grass: #7cc26f;
+  --map-grass-alt: #72b96d;
+  --map-meadow: #a6d98a;
+  --map-meadow-alt: #9bd17f;
+  --map-flower: var(--qp-gold-300);
+  --map-flower-alt: var(--qp-white);
+  --map-canopy: #3f8f4f;
+  --map-canopy-light: #69ad62;
+  --map-trunk: #865735;
+  --map-rock: #a89f91;
+  --map-rock-shade: #857c6e;
+  --map-snow: var(--qp-white);
+  --map-path: var(--qp-paper);
+  --map-path-dot: var(--qp-dirt);
+  --map-path-done: var(--qp-gold-500);
+  --map-wood: #a96d32;
+  --map-wood-dark: #5f4029;
+  --map-stone: #e4ded0;
+  --map-stone-shade: #b9b09d;
+  --map-roof: var(--qp-blue-500);
+  --map-arena: #a58ac7;
+  --map-arena-shade: #8165aa;
+  --map-cloud: var(--qp-white);
+  --map-lighthouse: #d0503f;
+  --map-lighthouse-light: #ffe27c;
+  --map-sky: #bfe6f5;
+  --map-parchment: #f6ecd2;
+  --map-parchment-shade: #e3d3a8;
+  --map-ink: #2b3a55;
+
+  /* Chart series (Writing Task 1). Fixed order; validated with the dataviz palette checker
+     (lightness, chroma, CVD separation ≥ 8, contrast ≥ 3:1 on white). */
+  --chart-1: #2377c9;
+  --chart-2: #c4621a;
+  --chart-3: #8165aa;
+  --chart-4: #3f8f4f;
+  --chart-grid: #e3e8ec;
+  --chart-axis: #5b6b7c;
+  --map-shadow: rgb(23 50 77 / 0.22);
+
+  /* Player sprite */
+  --sprite-hair: #573a2d;
+  --sprite-skin: #f0b77e;
+  --sprite-skin-shade: #d99065;
+  --sprite-shirt: var(--qp-blue-500);
+  --sprite-shirt-shade: #1c568e;
+  --sprite-belt: #e6b44b;
+  --sprite-boots: #69462f;
+  --sprite-eye: var(--qp-ink-900);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
