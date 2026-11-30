@@ -75,11 +75,18 @@ export type Unit = {
   lessons: Lesson[];
   /** Unit chest at the end of the unit. */
   chest: boolean;
+  /**
+   * Main Quest Unit Boss: a protected, server-scored assessment (content/protected). Only its
+   * public identity lives here — never its questions or answer keys.
+   */
+  boss?: { assessmentId: string; formId: string; title: string; skill: string; minutes: number; passPercent: number };
 };
 
 export type World = {
   id: string;
   number: number;
+  /** CEFR level this world teaches (app mapping, not an official curriculum). */
+  cefr: "A1" | "A2" | "B1" | "B2" | "C1";
   name: string;
   stage: string;
   description: string;
@@ -205,16 +212,18 @@ export function accuracyOf(results: boolean[]): number {
 
 export type PathNode =
   | { kind: "lesson"; id: string; lesson: Lesson; unit: Unit; world: World }
-  | { kind: "chest"; id: string; unit: Unit; world: World };
+  | { kind: "chest"; id: string; unit: Unit; world: World }
+  | { kind: "boss"; id: string; unit: Unit; world: World; boss: NonNullable<Unit["boss"]> };
 
 export type NodeState = "completed" | "current" | "available" | "locked";
 
-/** The whole path in order: every unit's lessons, then its chest. */
+/** The whole path in order: every unit's lessons, its boss, then its chest. */
 export function flattenPath(worlds: World[]): PathNode[] {
   const nodes: PathNode[] = [];
   for (const world of worlds) {
     for (const unit of world.units) {
       for (const lesson of unit.lessons) nodes.push({ kind: "lesson", id: lesson.id, lesson, unit, world });
+      if (unit.boss) nodes.push({ kind: "boss", id: `boss:${unit.id}`, unit, world, boss: unit.boss });
       if (unit.chest) nodes.push({ kind: "chest", id: `chest:${unit.id}`, unit, world });
     }
   }
@@ -226,6 +235,13 @@ export type PathProgress = {
   passedLessons: Set<string>;
   /** Unit IDs whose chest has been opened. */
   openedChests: Set<string>;
+  /** Assessment IDs passed (Unit Bosses). */
+  passedAssessments?: Set<string>;
+  /**
+   * World IDs open by CEFR evidence (placement or gates). When given, the first lesson of a world
+   * opens only if the world is open, and an open world can be started without finishing earlier worlds.
+   */
+  openWorlds?: Set<string>;
 };
 
 /**
@@ -233,27 +249,50 @@ export type PathProgress = {
  * - Lessons unlock in order; a lesson opens when the previous lesson is passed.
  * - The first lesson of a unit opens when every lesson of the previous unit is passed.
  * - A chest opens for claiming when every lesson of its unit is passed; it never blocks the path.
- * The first unlocked lesson that isn't passed is "current".
+ * - A Unit Boss opens when every lesson of its unit is passed; the next unit waits for the boss.
+ * - With `openWorlds`, each world starts open or locked by CEFR evidence (never by XP).
+ * The first unlocked lesson that isn't passed is "current"; other unlocked ones are "available".
  */
 export function computeNodeStates(nodes: PathNode[], progress: PathProgress): Map<string, NodeState> {
   const states = new Map<string, NodeState>();
   let previousLessonPassed = true;
   let currentAssigned = false;
+  // The "frontier" is the first unlocked, unfinished node. Without openWorlds there is one for the
+  // whole path; with openWorlds each open world has its own (the first one overall is "current").
+  let frontierAssigned = false;
+  let world: string | null = null;
+  const openFrontier = (): NodeState => {
+    const state: NodeState = currentAssigned ? "available" : "current";
+    currentAssigned = true;
+    frontierAssigned = true;
+    return state;
+  };
   for (const node of nodes) {
+    if (node.world.id !== world) {
+      world = node.world.id;
+      if (progress.openWorlds) {
+        previousLessonPassed = progress.openWorlds.has(world);
+        frontierAssigned = false;
+      }
+    }
+    if (node.kind === "boss") {
+      const unitDone = node.unit.lessons.every((lesson) => progress.passedLessons.has(lesson.id));
+      const bossPassed = progress.passedAssessments?.has(node.boss.assessmentId) ?? false;
+      if (bossPassed) states.set(node.id, "completed");
+      else if (unitDone && previousLessonPassed && !frontierAssigned) states.set(node.id, openFrontier());
+      else states.set(node.id, "locked");
+      previousLessonPassed = bossPassed;
+      continue;
+    }
     if (node.kind === "chest") {
       const unitDone = node.unit.lessons.every((lesson) => progress.passedLessons.has(lesson.id));
       states.set(node.id, progress.openedChests.has(node.unit.id) ? "completed" : unitDone ? "available" : "locked");
       continue;
     }
     const passed = progress.passedLessons.has(node.id);
-    if (passed) {
-      states.set(node.id, "completed");
-    } else if (previousLessonPassed && !currentAssigned) {
-      states.set(node.id, "current");
-      currentAssigned = true;
-    } else {
-      states.set(node.id, "locked");
-    }
+    if (passed) states.set(node.id, "completed");
+    else if (previousLessonPassed && !frontierAssigned) states.set(node.id, openFrontier());
+    else states.set(node.id, "locked");
     previousLessonPassed = passed;
   }
   return states;

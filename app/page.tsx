@@ -3,6 +3,7 @@
 import { useGameProfile, useHydrated } from "@/lib/use-game-profile";
 import { AppShell } from "@/components/navigation/LearningNavigation";
 import { LearningPath } from "@/components/learning/LearningPath";
+import { CefrSummaryCard } from "@/components/assessment/CefrSummaryCard";
 import { Onboarding } from "@/components/learning/Onboarding";
 import { DailyGoalCard, DailyQuestPanel } from "@/components/quests/DailyQuestPanel";
 
@@ -26,7 +27,8 @@ export default function LearnPage() {
       <div className="mb-6 xl:hidden">
         <DailyGoalCard />
       </div>
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto flex max-w-2xl flex-col gap-6">
+        {ready && <CefrSummaryCard profile={profile} />}
         <LearningPath profile={profile} />
       </div>
     </AppShell>

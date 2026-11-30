@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { ChartNoAxesColumn, Coins, Compass, Dumbbell, FlaskConical, Flame, House, Map, Target, UserRound } from "lucide-react";
+import { ChartNoAxesColumn, Coins, Compass, Dumbbell, FlaskConical, Flame, House, Map, ShieldCheck, Sparkles, Target, UserRound } from "lucide-react";
 import { cx } from "@/lib/cx";
 import { getEffectiveStreak, levelInfo } from "@/lib/game-store";
 import { useGameProfile, useHydrated } from "@/lib/use-game-profile";
@@ -17,6 +17,8 @@ export const PRIMARY_NAV = [
 ] as const;
 
 const EXPLORE_NAV = [
+  { href: "/cefr", label: "CEFR Journey", icon: ShieldCheck },
+  { href: "/side-quests", label: "Side Quests", icon: Sparkles },
   { href: "/map", label: "Adventure Map", icon: Map },
   { href: "/exam-lab", label: "Exam Lab", icon: FlaskConical },
 ] as const;

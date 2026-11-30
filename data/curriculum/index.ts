@@ -6,6 +6,7 @@ import { DISCOVERY_HARBOR, KNOWLEDGE_FOREST } from "./intermediate-levels";
 export const STARTER_MEADOW: World = {
   id: "w01",
   number: 1,
+  cefr: "A1",
   name: "Starter Meadow",
   stage: "Beginner English Foundation",
   levelRange: "Player levels 1–10",

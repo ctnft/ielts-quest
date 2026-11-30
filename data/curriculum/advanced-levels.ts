@@ -4,6 +4,7 @@ import type { World } from "@/lib/curriculum-engine";
 export const SCHOLAR_CASTLE: World = {
   id: "w04",
   number: 4,
+  cefr: "B2",
   name: "Scholar Castle",
   stage: "Advanced English",
   levelRange: "Player levels 31–40",
@@ -20,6 +21,7 @@ export const SCHOLAR_CASTLE: World = {
 export const IELTS_SUMMIT: World = {
   id: "w05",
   number: 5,
+  cefr: "C1",
   name: "IELTS Summit",
   stage: "IELTS Exam Preparation",
   levelRange: "Player level 41+",

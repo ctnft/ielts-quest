@@ -11,6 +11,7 @@ import type { WorldId } from "./world-map";
 import type { DailyActivity } from "./daily-quests";
 import type { ReviewItem } from "./review-engine";
 import { levelInfo, type DailyGoalMinutes } from "./progression-config";
+import { parseCefr, type CefrProfile } from "./assessment/cefr-engine";
 
 /* ───────────────────────── Types ───────────────────────── */
 
@@ -124,6 +125,8 @@ export type GameProfile = {
   learning: LearningState;
   /** Spaced-repetition items by topic key. */
   review: Record<string, ReviewItem>;
+  /** CEFR placement, per-skill estimates and assessment history (independent from XP). */
+  cefr: CefrProfile;
 };
 
 /* ───────────────────────── Rules ───────────────────────── */
@@ -403,6 +406,7 @@ function createDefaultProfile(): GameProfile {
     readingCleared: false,
     learning: createLearningState(),
     review: {},
+    cefr: parseCefr(null),
   };
 }
 
@@ -413,6 +417,9 @@ export const DEFAULT_PROFILE: GameProfile = (() => {
   Object.freeze(profile.questRecords);
   Object.freeze(profile.writingRecords);
   Object.freeze(profile.review);
+  Object.freeze(profile.cefr.unlocked);
+  Object.freeze(profile.cefr.history);
+  Object.freeze(profile.cefr);
   Object.freeze(profile.learning.lessons);
   Object.freeze(profile.learning.chests);
   Object.freeze(profile.learning.activity);
@@ -587,6 +594,7 @@ function parseV2(data: Record<string, unknown>): GameProfile {
     // v2 data has no learning path yet: defaults. v3 data carries it.
     learning: parseLearning(data.learning),
     review: parseReview(data.review),
+    cefr: parseCefr(data.cefr),
   });
 }
 

@@ -1,4 +1,5 @@
 import type { World } from "@/lib/curriculum-engine";
+import { B1_HARBOR_UNIT } from "./b1-harbor";
 
 /**
  * Planned worlds for intermediate learners (curriculum levels 11–25). Units here are outlines:
@@ -7,6 +8,7 @@ import type { World } from "@/lib/curriculum-engine";
 export const KNOWLEDGE_FOREST: World = {
   id: "w02",
   number: 2,
+  cefr: "A2",
   name: "Knowledge Forest",
   stage: "Developing English",
   levelRange: "Player levels 11–20",
@@ -24,13 +26,14 @@ export const KNOWLEDGE_FOREST: World = {
 export const DISCOVERY_HARBOR: World = {
   id: "w03",
   number: 3,
+  cefr: "B1",
   name: "Discovery Harbor",
   stage: "Intermediate English",
   levelRange: "Player levels 21–30",
-  description: "Longer passages, note and form completion, and full paragraphs.",
-  units: [],
+  description: "CEFR B1 — longer passages, paraphrase, main ideas and IELTS-style question types.",
+  units: [B1_HARBOR_UNIT],
   planned: [
-    { title: "Level 16–18 · Reading Passages", focus: ["Longer passages", "Matching headings (intro)", "Note completion"] },
+    { title: "Level 17–18 · Reading Passages", focus: ["Longer passages", "Note completion", "Summary completion"] },
     { title: "Level 19–21 · Everyday Listening", focus: ["Conversations (IELTS Section 1–2 style)", "Maps and plans", "Multiple choice"] },
     { title: "Level 22–25 · Paragraph Writing", focus: ["Topic and supporting sentences", "Describing simple data", "Linking words"] },
   ],

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Lock, RotateCcw } from "lucide-react";
+import { ArrowRight, Compass, Lock, RotateCcw, Swords } from "lucide-react";
+import { openWorlds } from "@/lib/assessment/cefr-engine";
 import { computeNodeStates, type NodeState, type PathNode, type World } from "@/lib/curriculum-engine";
 import type { GameProfile } from "@/lib/game-store";
 import { LEARNING_REWARDS } from "@/lib/progression-config";
@@ -21,9 +22,12 @@ export function usePathStates(profile: GameProfile) {
   return useMemo(() => {
     const passedLessons = new Set(Object.entries(profile.learning.lessons).filter(([, r]) => r.passedOn).map(([id]) => id));
     const openedChests = new Set(Object.keys(profile.learning.chests));
-    const states = computeNodeStates(PATH, { passedLessons, openedChests });
+    const passedAssessments = new Set(profile.cefr.history.filter((h) => h.passed).map((h) => h.assessmentId));
+    const levels = openWorlds(profile.cefr);
+    const open = new Set(WORLDS.filter((world) => levels.includes(world.cefr)).map((world) => world.id));
+    const states = computeNodeStates(PATH, { passedLessons, openedChests, passedAssessments, openWorlds: open });
     const current = PATH.find((node) => states.get(node.id) === "current") ?? null;
-    return { states, current };
+    return { states, current, open };
   }, [profile]);
 }
 
@@ -43,7 +47,7 @@ function WorldBanner({ world, locked }: { world: World; locked: boolean }) {
         {!locked && <rect x="280" y="6" width="12" height="12" style={c("lighthouse-light")} />}
       </svg>
       <div className="relative bg-[color-mix(in_srgb,var(--color-surface)_88%,transparent)] p-4 sm:p-5">
-        <p className="font-pixel text-pixel-xs leading-relaxed text-link">WORLD {String(world.number).padStart(2, "0")} · {world.levelRange.toUpperCase()}</p>
+        <p className="font-pixel text-pixel-xs leading-relaxed text-link">WORLD {String(world.number).padStart(2, "0")} · CEFR {world.cefr}</p>
         <h2 id={`${world.id}-name`} className="mt-1 font-pixel text-pixel-lg leading-relaxed text-foreground">{world.name.toUpperCase()}</h2>
         <p className="text-base font-bold text-foreground-strong">{world.stage} — {world.description}</p>
       </div>
@@ -53,7 +57,7 @@ function WorldBanner({ world, locked }: { world: World; locked: boolean }) {
 
 /** The guided learning path: worlds → levels (units) → winding lesson nodes. */
 export function LearningPath({ profile }: { profile: GameProfile }) {
-  const { states, current } = usePathStates(profile);
+  const { states, current, open } = usePathStates(profile);
   const [openId, setOpenId] = useState<string | null>(null);
   const scrolled = useRef(false);
 
@@ -94,9 +98,20 @@ export function LearningPath({ profile }: { profile: GameProfile }) {
           );
         }
         let index = 0;
+        const worldOpen = open.has(world.id);
         return (
           <div key={world.id} className="flex flex-col gap-6">
             <WorldBanner world={world} locked={false} />
+            {!worldOpen && (
+              <div className="border-3 border-dashed border-border-strong bg-surface p-4">
+                <p className="flex items-center gap-2 font-bold text-foreground"><Lock size={16} aria-hidden="true" /> This CEFR {world.cefr} world opens with evidence, not XP.</p>
+                <p className="mt-1 text-sm text-foreground-strong">It opens when your Reading and Listening estimates reach {world.cefr} (placement test) or when you pass every part of the gate below it.</p>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  <PixelLink href="/placement" size="sm" icon={Compass}>{profile.cefr.placementDone ? "Retake placement" : "Take the placement test"}</PixelLink>
+                  <PixelLink href="/cefr" size="sm" variant="secondary">CEFR Journey</PixelLink>
+                </div>
+              </div>
+            )}
             {world.units.map((unit) => {
               const unitNodes = PATH.filter((node) => node.unit.id === unit.id);
               const unitLocked = unitNodes.every((node) => states.get(node.id) === "locked");
@@ -130,6 +145,33 @@ export function LearningPath({ profile }: { profile: GameProfile }) {
 }
 
 function PathNodeItem({ node, state, offset, profile, open, onToggle }: { node: PathNode; state: NodeState; offset: number; profile: GameProfile; open: boolean; onToggle: () => void }) {
+  if (node.kind === "boss") {
+    const attempts = profile.cefr.history.filter((h) => h.assessmentId === node.boss.assessmentId);
+    const best = attempts.reduce((max, h) => Math.max(max, h.percent), 0);
+    return (
+      <LearningNode id={node.id} title={node.boss.title} kindLabel="Unit Boss" icon={<Swords size={30} aria-hidden="true" />} state={state} offset={offset} open={open} onToggle={onToggle}>
+        <NodeCard
+          heading={node.boss.title}
+          kindLabel={`Level ${node.unit.number} · Unit Boss · CEFR ${node.world.cefr}`}
+          objective={`An IELTS-style ${node.boss.skill} challenge on an unseen text. Pass mark ${node.boss.passPercent}% (provisional).${attempts.length ? ` Best so far: ${best}%.` : ""}`}
+          minutes={node.boss.minutes}
+          skills={[node.boss.skill]}
+          reward="Evidence of skill — no XP. Opens the next part of the Main Quest."
+          action={
+            state === "locked" ? (
+              <p className="flex items-center gap-2 border-l-4 border-outline bg-sunken p-3 text-sm font-bold text-foreground">
+                <Lock size={16} aria-hidden="true" /> Pass every lesson of this level to face the boss.
+              </p>
+            ) : (
+              <PixelLink href={`/assess/${node.boss.formId}`} fullWidth icon={state === "completed" ? RotateCcw : Swords} iconPosition={state === "completed" ? "start" : "end"}>
+                {state === "completed" ? "Fight again" : attempts.length ? "Try again" : "Face the boss"}
+              </PixelLink>
+            )
+          }
+        />
+      </LearningNode>
+    );
+  }
   if (node.kind === "chest") {
     const Icon = KIND_META.chest.icon;
     return (

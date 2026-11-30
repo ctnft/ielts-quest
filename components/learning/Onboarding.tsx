@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Swords } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Compass, Swords } from "lucide-react";
 import { cx } from "@/lib/cx";
 import { completeOnboarding } from "@/lib/learning-actions";
 import { DAILY_GOAL_OPTIONS, type DailyGoalMinutes } from "@/lib/progression-config";
@@ -13,6 +14,7 @@ const GOAL_NOTE: Record<DailyGoalMinutes, string> = { 5: "Casual", 10: "Regular"
 /** First-visit welcome: what the path is, and a daily goal. Shown once. */
 export function Onboarding({ returning }: { returning: boolean }) {
   const [goal, setGoal] = useState<DailyGoalMinutes>(10);
+  const router = useRouter();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   return (
@@ -50,6 +52,18 @@ export function Onboarding({ returning }: { returning: boolean }) {
         </fieldset>
         <PixelButton className="mt-6" fullWidth icon={returning ? Swords : ArrowRight} onClick={() => completeOnboarding(goal)}>
           {returning ? "Start the new path" : "Start Level 1"}
+        </PixelButton>
+        <PixelButton
+          className="mt-3"
+          variant="secondary"
+          fullWidth
+          icon={Compass}
+          onClick={() => {
+            completeOnboarding(goal);
+            router.push("/placement");
+          }}
+        >
+          I know some English — take the placement test
         </PixelButton>
         <p className="mt-3 text-center text-sm text-muted-foreground">You can change your goal any time in Profile.</p>
       </section>
